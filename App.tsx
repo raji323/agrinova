@@ -1,11 +1,9 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import AppNavigator from './src/navigation/AppNavigator';
+import { getApps, initializeApp } from "firebase/app";
+import { getAnalytics, logEvent } from "firebase/analytics";
+import { firebaseConfig } from "./src/config/firebaseConfig"; // your config file
 
-export default function App() {
-  return (
-    <NavigationContainer>
-      <AppNavigator />
-    </NavigationContainer>
-  );
+if (getApps().length === 0) {
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  logEvent(analytics, 'app_start');
 }
