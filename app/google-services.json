@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "937617086625",
+    "project_id": "agrinova-b0f56",
+    "storage_bucket": "agrinova-b0f56.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:937617086625:android:c817314fd90f687850b8e0",
+        "android_client_info": {
+          "package_name": "com.rajalakshmi.agrinova"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "937617086625-5bg5eo9jfiql1113vp78s9qm9r84c0jf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgGz-4DedXOU8P8kSEqUwKVSoggWJk-lA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "937617086625-5bg5eo9jfiql1113vp78s9qm9r84c0jf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
