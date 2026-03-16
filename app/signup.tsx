@@ -28,10 +28,29 @@ export default function SignupScreen() {
       return;
     }
 
-    await createUserWithEmailAndPassword(firebaseAuth, email, password);
-Alert.alert("Success", "Account created successfully!");
-setTimeout(() => router.replace("/weather"), 500);
-
+    try {
+      await createUserWithEmailAndPassword(firebaseAuth, email, password);
+      Alert.alert("Success", "Account created successfully!");
+      setTimeout(() => router.replace("/weather"), 500);
+    } catch (error: any) {
+      console.error("Firebase signup error:", error);
+      let errorMessage = "An error occurred during signup.";
+      const errorMsgString = error?.error?.message || error?.message || "";
+      
+      if (error.code === "auth/email-already-in-use" || errorMsgString.includes("EMAIL_EXISTS")) {
+        errorMessage = "This email address is already registered.";
+      } else if (error.code === "auth/invalid-email" || errorMsgString.includes("INVALID_EMAIL")) {
+        errorMessage = "The email address is not valid.";
+      } else if (error.code === "auth/weak-password" || errorMsgString.includes("WEAK_PASSWORD")) {
+        errorMessage = "The password must be at least 6 characters long.";
+      } else if (error.code === "auth/network-request-failed") {
+        errorMessage = "Network error. Please check your internet connection.";
+      } else {
+        errorMessage = error?.error?.message || error?.message || errorMessage;
+      }
+      
+      Alert.alert("Signup Error", errorMessage);
+    }
   };
 
   return (
