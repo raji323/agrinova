@@ -1,64 +1,201 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Image, Alert, ScrollView } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import {
+  View, Text, TouchableOpacity, StyleSheet,
+  StatusBar, ScrollView,
+} from "react-native";
 import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+
+const STATS = [
+  { label: "Listings", value: "12", icon: "📦" },
+  { label: "Orders", value: "34", icon: "🛒" },
+  { label: "Revenue", value: "₹18,240", icon: "💰" },
+  { label: "Rating", value: "4.8 ⭐", icon: "🏆" },
+];
+
+const QUICK_ACTIONS = [
+  { label: "Weather & AI", icon: "🌦", route: "/weather", color: ["#0369A1", "#0284C7"] },
+  { label: "Crop Planner", icon: "🌱", route: "/crop-planner", color: ["#15803D", "#16A34A"] },
+  { label: "My Listings", icon: "📦", route: "/farmer-listings", color: ["#92400E", "#B45309"] },
+  { label: "Add Product", icon: "➕", route: "/add-product", color: ["#7E22CE", "#9333EA"] },
+  { label: "My Orders", icon: "📋", route: "/farmer-orders", color: ["#B91C1C", "#DC2626"] },
+  { label: "Analytics", icon: "📊", route: "/admin-panel", color: ["#374151", "#4B5563"] },
+];
 
 export default function HomeScreen() {
   const router = useRouter();
 
   return (
-    <LinearGradient colors={["#E8F5E9", "#C8E6C9"]} style={styles.container}>
-      <Text style={styles.title}>Welcome to AgriNova 🌾</Text>
-      <Text style={styles.subtitle}>Your Smart Farming Assistant</Text>
+    <LinearGradient colors={["#0A1628", "#0F2D1F", "#0A1628"]} style={styles.gradient}>
+      <StatusBar barStyle="light-content" />
+      <ScrollView contentContainerStyle={styles.scroll}>
 
-      <Image
-        source={{ uri: "https://cdn-icons-png.flaticon.com/512/1998/1998627.png" }}
-        style={styles.image}
-      />
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Good Morning 👋</Text>
+            <Text style={styles.farmerName}>Farmer Dashboard</Text>
+          </View>
+          <TouchableOpacity style={styles.logoutBtn} onPress={() => router.replace("/")}>
+            <Text style={styles.logoutText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
 
-      <TouchableOpacity style={styles.card} onPress={() => router.push("/weather")}>
-        <Text style={styles.cardTitle}>🌤 Weather Forecast</Text>
-        <Text style={styles.cardText}>Check real-time weather for your crops</Text>
-      </TouchableOpacity>
+        {/* Stats Row */}
+        <View style={styles.statsGrid}>
+          {STATS.map((s) => (
+            <View key={s.label} style={styles.statCard}>
+              <Text style={styles.statIcon}>{s.icon}</Text>
+              <Text style={styles.statValue}>{s.value}</Text>
+              <Text style={styles.statLabel}>{s.label}</Text>
+            </View>
+          ))}
+        </View>
 
-      <TouchableOpacity style={[styles.card, { backgroundColor: "#A5D6A7" }]}>
-        <Text style={styles.cardTitle}>🌱 Crop Planner</Text>
-        <Text style={styles.cardText}>Plan and optimize your yield</Text>
-      </TouchableOpacity>
+        {/* Quick Actions */}
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <View style={styles.actionsGrid}>
+          {QUICK_ACTIONS.map((a) => (
+            <TouchableOpacity
+              key={a.label}
+              style={styles.actionCard}
+              onPress={() => router.push(a.route as any)}
+              activeOpacity={0.85}
+            >
+              <LinearGradient colors={a.color as [string, string]} style={styles.actionGradient}>
+                <Text style={styles.actionIcon}>{a.icon}</Text>
+                <Text style={styles.actionLabel}>{a.label}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          ))}
+        </View>
 
-      <TouchableOpacity style={[styles.card, { backgroundColor: "#81C784" }]}>
-        <Text style={styles.cardTitle}>💰 Credit Score</Text>
-        <Text style={styles.cardText}>Track eligibility for microloans</Text>
-      </TouchableOpacity>
+        {/* Recent Orders */}
+        <Text style={styles.sectionTitle}>Recent Activity</Text>
+        {[
+          { buyer: "Priya K.", product: "Tomatoes × 3kg", amount: "₹360", status: "Delivered", color: "#16A34A" },
+          { buyer: "Rahul M.", product: "Basmati Rice × 5kg", amount: "₹1550", status: "Processing", color: "#D97706" },
+          { buyer: "Meena S.", product: "Mango × 2kg", amount: "₹560", status: "Shipped", color: "#2563EB" },
+        ].map((o, i) => (
+          <View key={i} style={styles.orderRow}>
+            <View style={styles.orderAvatarWrap}>
+              <Text style={styles.orderAvatar}>{o.buyer[0]}</Text>
+            </View>
+            <View style={styles.orderInfo}>
+              <Text style={styles.orderBuyer}>{o.buyer}</Text>
+              <Text style={styles.orderProduct}>{o.product}</Text>
+            </View>
+            <View style={styles.orderRight}>
+              <Text style={styles.orderAmount}>{o.amount}</Text>
+              <View style={[styles.statusBadge, { backgroundColor: o.color + "22" }]}>
+                <Text style={[styles.statusText, { color: o.color }]}>{o.status}</Text>
+              </View>
+            </View>
+          </View>
+        ))}
 
-      <TouchableOpacity style={[styles.card, { backgroundColor: "#4CAF50" }]} onPress={() => Alert.alert("Coming Soon", "You will be able to manage your listings here.")}>
-        <Text style={styles.cardTitle}>🛒 My Market Listings</Text>
-        <Text style={styles.cardText}>Sell your crops directly to buyers</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={{ marginTop: 20 }} onPress={() => router.replace("/")}>
-        <Text style={styles.logoutText}>Logout</Text>
-      </TouchableOpacity>
+      </ScrollView>
     </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", paddingTop: 60 },
-  title: { fontSize: 28, fontWeight: "bold", color: "#1B5E20" },
-  subtitle: { fontSize: 16, color: "#33691E", marginBottom: 20 },
-  image: { width: 180, height: 180, marginBottom: 20 },
-  card: {
-    backgroundColor: "#C5E1A5",
-    width: "85%",
-    padding: 20,
-    borderRadius: 15,
-    marginVertical: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
+  gradient: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingBottom: 40 },
+
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: 62,
+    paddingBottom: 24,
   },
-  cardTitle: { fontSize: 20, fontWeight: "bold", color: "#2E7D32" },
-  cardText: { color: "#4E342E", marginTop: 5 },
-  logoutText: { color: "#B71C1C", fontSize: 16, fontWeight: "600", marginTop: 10 },
+  greeting: { fontSize: 14, color: "rgba(255,255,255,0.45)", fontWeight: "500" },
+  farmerName: { fontSize: 26, fontWeight: "800", color: "#FFFFFF" },
+  logoutBtn: {
+    backgroundColor: "rgba(239,68,68,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(239,68,68,0.25)",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  logoutText: { color: "#F87171", fontSize: 13, fontWeight: "600" },
+
+  statsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+    marginBottom: 28,
+  },
+  statCard: {
+    flex: 1,
+    minWidth: "44%",
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    alignItems: "center",
+  },
+  statIcon: { fontSize: 26, marginBottom: 6 },
+  statValue: { fontSize: 22, fontWeight: "800", color: "#FFFFFF" },
+  statLabel: { fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: 2 },
+
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    marginBottom: 14,
+    marginTop: 4,
+  },
+
+  actionsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+    marginBottom: 28,
+  },
+  actionCard: {
+    width: "30%",
+    flex: 1,
+    minWidth: "30%",
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  actionGradient: { padding: 18, alignItems: "center", borderRadius: 16 },
+  actionIcon: { fontSize: 28, marginBottom: 8 },
+  actionLabel: { fontSize: 12, color: "#FFFFFF", fontWeight: "700", textAlign: "center" },
+
+  orderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+  },
+  orderAvatarWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#16A34A",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  orderAvatar: { fontSize: 18, fontWeight: "800", color: "#FFFFFF" },
+  orderInfo: { flex: 1 },
+  orderBuyer: { fontSize: 15, fontWeight: "700", color: "#FFFFFF" },
+  orderProduct: { fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 2 },
+  orderRight: { alignItems: "flex-end" },
+  orderAmount: { fontSize: 15, fontWeight: "800", color: "#4ADE80", marginBottom: 4 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
+  statusText: { fontSize: 11, fontWeight: "700" },
 });

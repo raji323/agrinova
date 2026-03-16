@@ -1,96 +1,158 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  StatusBar,
+  Dimensions,
+} from "react-native";
 import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+
+const { width } = Dimensions.get("window");
 
 export default function RoleSelectionScreen() {
   const router = useRouter();
 
   return (
-    <View style={styles.container}>
-      <Image source={require("../assets/images/logo.png")} style={styles.logo} />
-      <Text style={styles.title}>Welcome to AgriNova</Text>
-      <Text style={styles.subtitle}>Who are you?</Text>
+    <LinearGradient colors={["#0A1628", "#0F2D1F", "#0A1628"]} style={styles.gradient}>
+      <StatusBar barStyle="light-content" backgroundColor="#0A1628" />
+      <View style={styles.container}>
+        <View style={styles.logoWrap}>
+          <Image source={require("../assets/images/logo.png")} style={styles.logo} />
+        </View>
 
-      <TouchableOpacity
-        style={[styles.button, styles.farmerButton]}
-        onPress={() => router.push("/login")}
-      >
-        <Text style={styles.buttonText}>👩‍🌾 I am a Farmer</Text>
-        <Text style={styles.buttonSubText}>Sell your products directly</Text>
-      </TouchableOpacity>
+        <Text style={styles.brand}>AgriNova</Text>
+        <Text style={styles.tagline}>Farm to Table, Direct.</Text>
+        <Text style={styles.subtitle}>Choose how you'd like to continue</Text>
 
-      <TouchableOpacity
-        style={[styles.button, styles.buyerButton]}
-        onPress={() => router.push("/buyer-login")}
-      >
-        <Text style={styles.buttonText}>🛒 I am a Buyer</Text>
-        <Text style={styles.buttonSubText}>Buy fresh from farmers</Text>
-      </TouchableOpacity>
+        <View style={styles.cardsWrap}>
+          <TouchableOpacity
+            style={styles.roleCard}
+            onPress={() => router.push("/login")}
+            activeOpacity={0.85}
+          >
+            <LinearGradient colors={["#16A34A", "#15803D"]} style={styles.cardGradient}>
+              <Text style={styles.roleIcon}>👩‍🌾</Text>
+              <Text style={styles.roleTitle}>Farmer</Text>
+              <Text style={styles.roleDesc}>List & sell your crops directly to buyers</Text>
+              <View style={styles.arrow}><Text style={styles.arrowText}>→</Text></View>
+            </LinearGradient>
+          </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.button, styles.adminButton]}
-        onPress={() => router.push("/admin-login")}
-      >
-        <Text style={styles.buttonText}>⚙️ I am an Admin</Text>
-      </TouchableOpacity>
-    </View>
+          <TouchableOpacity
+            style={styles.roleCard}
+            onPress={() => router.push("/buyer-login")}
+            activeOpacity={0.85}
+          >
+            <LinearGradient colors={["#1D4ED8", "#1E40AF"]} style={styles.cardGradient}>
+              <Text style={styles.roleIcon}>🛒</Text>
+              <Text style={styles.roleTitle}>Buyer</Text>
+              <Text style={styles.roleDesc}>Shop fresh produce directly from farms</Text>
+              <View style={styles.arrow}><Text style={styles.arrowText}>→</Text></View>
+            </LinearGradient>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.roleCard, { opacity: 0.85 }]}
+            onPress={() => router.push("/admin-login")}
+            activeOpacity={0.85}
+          >
+            <LinearGradient colors={["#374151", "#1F2937"]} style={styles.cardGradient}>
+              <Text style={styles.roleIcon}>⚙️</Text>
+              <Text style={styles.roleTitle}>Admin</Text>
+              <Text style={styles.roleDesc}>Manage platform, users & transactions</Text>
+              <View style={styles.arrow}><Text style={styles.arrowText}>→</Text></View>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.footer}>© 2025 AgriNova · Empowering Farmers</Text>
+      </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: { flex: 1 },
   container: {
     flex: 1,
-    justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#F0Fdf4",
-    padding: 20,
+    justifyContent: "center",
+    paddingHorizontal: 24,
   },
-  logo: {
-    width: 120,
-    height: 120,
-    marginBottom: 20,
+  logoWrap: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
   },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#166534",
-    marginBottom: 10,
+  logo: { width: 72, height: 72 },
+  brand: {
+    fontSize: 36,
+    fontWeight: "800",
+    color: "#FFFFFF",
+    letterSpacing: 1,
+  },
+  tagline: {
+    fontSize: 15,
+    color: "#4ADE80",
+    fontWeight: "600",
+    letterSpacing: 0.5,
+    marginTop: 4,
   },
   subtitle: {
-    fontSize: 18,
-    color: "#4ade80",
-    marginBottom: 40,
-    fontWeight: "600",
+    fontSize: 14,
+    color: "rgba(255,255,255,0.45)",
+    marginTop: 8,
+    marginBottom: 36,
   },
-  button: {
+  cardsWrap: { width: "100%", gap: 14 },
+  roleCard: {
     width: "100%",
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 15,
-    alignItems: "center",
-    elevation: 2,
+    borderRadius: 18,
+    overflow: "hidden",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 8,
   },
-  farmerButton: {
-    backgroundColor: "#22c55e",
+  cardGradient: {
+    padding: 22,
+    borderRadius: 18,
   },
-  buyerButton: {
-    backgroundColor: "#3b82f6",
-  },
-  adminButton: {
-    backgroundColor: "#64748b",
-  },
-  buttonText: {
-    color: "white",
-    fontSize: 20,
-    fontWeight: "bold",
+  roleIcon: { fontSize: 30, marginBottom: 6 },
+  roleTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#FFFFFF",
     marginBottom: 4,
   },
-  buttonSubText: {
-    color: "rgba(255,255,255,0.9)",
-    fontSize: 14,
+  roleDesc: { fontSize: 13, color: "rgba(255,255,255,0.75)" },
+  arrow: {
+    position: "absolute",
+    right: 22,
+    top: "50%",
+    marginTop: -14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  arrowText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+  footer: {
+    marginTop: 40,
+    fontSize: 12,
+    color: "rgba(255,255,255,0.2)",
   },
 });

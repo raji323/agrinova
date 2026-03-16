@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyABOLQVqWLv0hYIax4dmRGjZ3ZmQNSlA1w",
@@ -11,8 +12,9 @@ const firebaseConfig = {
   measurementId: "G-D8XY1KD1R8",
 };
 
-// Prevent "already exists" error 👇
+// Prevent "already initialized" error on hot-reload
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
-export { app, auth, firebaseConfig };
+export { app, auth, db, firebaseConfig };

@@ -1,139 +1,141 @@
 import React, { useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
+  View, Text, TouchableOpacity, Image, StyleSheet,
+  TextInput, Alert, StatusBar, KeyboardAvoidingView, Platform, ScrollView,
 } from "react-native";
-import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "expo-router";
-import { auth as firebaseAuth } from "../src/config/firebaseConfig"; // ✅ fixed import
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth as firebaseAuth } from "../src/config/firebaseConfig";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function SignupScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
   const handleSignup = async () => {
     if (!email || !password || !confirmPassword) {
-      Alert.alert("Error", "Please fill in all fields");
+      Alert.alert("Missing Fields", "Please fill in all fields.");
       return;
     }
-
     if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match");
+      Alert.alert("Error", "Passwords do not match.");
       return;
     }
-
+    setLoading(true);
     try {
       await createUserWithEmailAndPassword(firebaseAuth, email, password);
-      Alert.alert("Success", "Account created successfully!");
-      setTimeout(() => router.replace("/weather"), 500);
+      Alert.alert("Account Created!", "Welcome to AgriNova, Farmer! 🌾");
+      setTimeout(() => router.replace("/home"), 600);
     } catch (error: any) {
-      console.error("Firebase signup error:", error);
+      const msg = error?.error?.message || error?.message || "";
       let errorMessage = "An error occurred during signup.";
-      const errorMsgString = error?.error?.message || error?.message || "";
-      
-      if (error.code === "auth/email-already-in-use" || errorMsgString.includes("EMAIL_EXISTS")) {
-        errorMessage = "This email address is already registered.";
-      } else if (error.code === "auth/invalid-email" || errorMsgString.includes("INVALID_EMAIL")) {
-        errorMessage = "The email address is not valid.";
-      } else if (error.code === "auth/weak-password" || errorMsgString.includes("WEAK_PASSWORD")) {
-        errorMessage = "The password must be at least 6 characters long.";
-      } else if (error.code === "auth/network-request-failed") {
-        errorMessage = "Network error. Please check your internet connection.";
-      } else {
-        errorMessage = error?.error?.message || error?.message || errorMessage;
-      }
-      
-      Alert.alert("Signup Error", errorMessage);
+      if (error.code === "auth/email-already-in-use" || msg.includes("EMAIL_EXISTS")) errorMessage = "This email is already registered.";
+      else if (error.code === "auth/invalid-email" || msg.includes("INVALID_EMAIL")) errorMessage = "The email address is not valid.";
+      else if (error.code === "auth/weak-password" || msg.includes("WEAK_PASSWORD")) errorMessage = "Password must be at least 6 characters.";
+      else if (error.code === "auth/network-request-failed") errorMessage = "Network error. Check your connection.";
+      Alert.alert("Signup Failed", errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Create Account 🌱</Text>
+    <LinearGradient colors={["#0A1628", "#0F2D1F", "#0A1628"]} style={styles.gradient}>
+      <StatusBar barStyle="light-content" />
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.replace("/login")}>
+            <Text style={styles.backText}>← Back to Login</Text>
+          </TouchableOpacity>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        placeholderTextColor="#666"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-      />
+          <View style={styles.logoWrap}>
+            <Image source={require("../assets/images/logo.png")} style={styles.logo} />
+          </View>
+          <Text style={styles.brand}>AgriNova</Text>
+          <Text style={styles.title}>Create Account</Text>
+          <Text style={styles.subtitle}>Join as a farmer and sell directly 🌾</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor="#666"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+          <View style={styles.form}>
+            <Text style={styles.label}>Email Address</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="you@example.com"
+              placeholderTextColor="rgba(255,255,255,0.25)"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Confirm Password"
-        placeholderTextColor="#666"
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
+            <Text style={styles.label}>Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Min. 6 characters"
+              placeholderTextColor="rgba(255,255,255,0.25)"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
 
-      <TouchableOpacity style={styles.button} onPress={handleSignup}>
-        <Text style={styles.buttonText}>Sign Up</Text>
-      </TouchableOpacity>
+            <Text style={styles.label}>Confirm Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Re-enter password"
+              placeholderTextColor="rgba(255,255,255,0.25)"
+              secureTextEntry
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
 
-      <TouchableOpacity onPress={() => router.push("/login")}>
-        <Text style={styles.linkText}>Already have an account? Login</Text>
-      </TouchableOpacity>
-    </View>
+            <TouchableOpacity
+              style={[styles.primaryBtn, loading && { opacity: 0.6 }]}
+              onPress={handleSignup}
+              disabled={loading}
+            >
+              <LinearGradient colors={["#16A34A", "#15803D"]} style={styles.btnGradient}>
+                <Text style={styles.primaryBtnText}>{loading ? "Creating Account…" : "Sign Up"}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.linkRow} onPress={() => router.replace("/login")}>
+              <Text style={styles.linkText}>Already have an account? <Text style={styles.linkAccent}>Sign In</Text></Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#e9f7ef",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#2e7d32",
-    marginBottom: 30,
-  },
+  gradient: { flex: 1 },
+  scroll: { flexGrow: 1, alignItems: "center", paddingHorizontal: 24, paddingBottom: 40 },
+  backBtn: { alignSelf: "flex-start", marginTop: 56, marginBottom: 12, paddingVertical: 6, paddingHorizontal: 4 },
+  backText: { color: "rgba(255,255,255,0.5)", fontSize: 15 },
+  logoWrap: { width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center", marginTop: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
+  logo: { width: 52, height: 52 },
+  brand: { fontSize: 15, color: "#4ADE80", fontWeight: "700", letterSpacing: 2, marginTop: 12, textTransform: "uppercase" },
+  title: { fontSize: 30, fontWeight: "800", color: "#FFFFFF", marginTop: 4 },
+  subtitle: { fontSize: 14, color: "rgba(255,255,255,0.45)", marginTop: 4, marginBottom: 32 },
+  form: { width: "100%" },
+  label: { fontSize: 13, color: "rgba(255,255,255,0.55)", marginBottom: 8, fontWeight: "600", letterSpacing: 0.5 },
   input: {
+    backgroundColor: "rgba(255,255,255,0.07)",
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    width: "90%",
-    padding: 12,
+    borderColor: "rgba(255,255,255,0.12)",
+    borderRadius: 12,
+    padding: 14,
     fontSize: 16,
-    backgroundColor: "#fff",
-    marginBottom: 15,
+    color: "#FFFFFF",
+    marginBottom: 20,
   },
-  button: {
-    backgroundColor: "#4caf50",
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-    borderRadius: 8,
-    marginTop: 10,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  linkText: {
-    marginTop: 15,
-    color: "#1b5e20",
-    fontSize: 16,
-  },
+  primaryBtn: { borderRadius: 14, overflow: "hidden", marginBottom: 20 },
+  btnGradient: { paddingVertical: 16, alignItems: "center", borderRadius: 14 },
+  primaryBtnText: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+  linkRow: { alignItems: "center" },
+  linkText: { color: "rgba(255,255,255,0.4)", fontSize: 14 },
+  linkAccent: { color: "#4ADE80", fontWeight: "700" },
 });

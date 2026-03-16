@@ -1,26 +1,40 @@
 import { Stack } from "expo-router";
+import { CartProvider } from "../src/context/CartContext";
 
 export default function Layout() {
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+    <CartProvider>
+      <Stack>
+        {/* ─── Landing ─── */}
+        <Stack.Screen name="index" options={{ headerShown: false }} />
 
-      {/* Farmer Screens */}
-      <Stack.Screen name="login" options={{ title: "Farmer Login" }} />
-      <Stack.Screen name="signup" options={{ title: "Farmer Sign Up" }} />
-      <Stack.Screen name="home" options={{ headerShown: false }} />
-      <Stack.Screen name="weather" options={{ title: "Weather" }} />
+        {/* ─── Farmer Screens ─── */}
+        <Stack.Screen name="login"           options={{ headerShown: false }} />
+        <Stack.Screen name="signup"          options={{ headerShown: false }} />
+        <Stack.Screen name="home"            options={{ headerShown: false }} />
+        <Stack.Screen name="weather"         options={{ headerShown: false }} />
+        <Stack.Screen name="crop-planner"    options={{ headerShown: false }} />
+        <Stack.Screen name="farmer-listings" options={{ headerShown: false }} />
+        <Stack.Screen name="farmer-orders"   options={{ headerShown: false }} />
+        <Stack.Screen name="add-product"     options={{ headerShown: false }} />
 
-      {/* Buyer Screens */}
-      <Stack.Screen name="buyer-login" options={{ title: "Buyer Login" }} />
-      <Stack.Screen name="buyer-dashboard" options={{ headerShown: false }} />
+        {/* ─── Buyer Screens ─── */}
+        <Stack.Screen name="buyer-login"     options={{ headerShown: false }} />
+        <Stack.Screen name="buyer-signup"    options={{ headerShown: false }} />
+        <Stack.Screen name="buyer-dashboard" options={{ headerShown: false }} />
+        <Stack.Screen name="product-detail"  options={{ headerShown: false }} />
+        <Stack.Screen name="cart"            options={{ headerShown: false }} />
+        <Stack.Screen name="checkout"        options={{ headerShown: false }} />
+        <Stack.Screen name="order-success"   options={{ headerShown: false }} />
+        <Stack.Screen name="buyer-orders"    options={{ headerShown: false }} />
 
-      {/* Admin Screens */}
-      <Stack.Screen name="admin-login" options={{ title: "Admin Login" }} />
-      <Stack.Screen name="admin-panel" options={{ headerShown: false }} />
+        {/* ─── Admin Screens ─── */}
+        <Stack.Screen name="admin-login"     options={{ headerShown: false }} />
+        <Stack.Screen name="admin-panel"     options={{ headerShown: false }} />
 
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+        {/* ─── Tab Navigator (unused legacy) ─── */}
+        <Stack.Screen name="(tabs)"          options={{ headerShown: false }} />
+      </Stack>
+    </CartProvider>
   );
 }
-
